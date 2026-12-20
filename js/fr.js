@@ -316,6 +316,35 @@ $("[id$=_color]").change(function() {
   localize(language_code)
 });
 
+$(".download-color-result").click(function() {
+  var color_type = $(this).attr("data-color-type");
+  var o_color = FRTool.Color[$('#o_' + color_type + '_color').val()];
+  var a_color = FRTool.Color[$('#a_' + color_type + '_color').val()];
+  var range = FRTool.getColorRange(o_color, a_color);
+  var canvas = document.createElement("canvas");
+  var context = canvas.getContext("2d");
+  if (!range || !range.length || !context) {
+    getLanguageJson(language_code, function(json) {
+      alert(json && json["Unable to download color swatches"] || "Unable to download color swatches.");
+    });
+    return;
+  }
+
+  canvas.width = range.length * 20;
+  canvas.height = 40;
+  for (var i = 0; i < range.length; i++) {
+    context.fillStyle = range[i].Color;
+    context.fillRect(i * 20, 0, 20, canvas.height);
+  }
+
+  var link = document.createElement("a");
+  link.download = color_type + "colorresults.png";
+  link.href = canvas.toDataURL("image/png");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+});
+
 $("[id^=target]").change(function() {
   var id = $(this).attr('id');
   Cookies.set(id, $(this).val());
